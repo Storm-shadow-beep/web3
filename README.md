@@ -26,38 +26,52 @@ npm run preview
 
 ## Configuration
 
-The app reads the contract details directly from the existing `.env` file:
+The contract address and ABI are committed to source, so a fresh clone
+builds and deploys as-is (no `.env` file needed):
 
-```dotenv
-Simple_Storage_Address=0x202b33d2bcFdd3a844507F00A9f4D444dEAf5450
-ABI=[
-  ...
-]
-```
+- `src/lib/abi.json` — the `SimpleStorage` ABI.
+- `src/lib/config.js` — the default contract address
+  (`0x202b33d2bcFdd3a844507F00A9f4D444dEAf5450`, Sepolia).
 
-`vite.config.js` extracts the multiline ABI with a JSON scanner because
-`dotenv` cannot parse an unquoted multiline value followed by another variable.
-To point the app somewhere else, either edit `.env` or set
-`VITE_CONTRACT_ADDRESS` in your shell. Restart the dev server after changing
-`.env`.
+Both are public on-chain data, so committing them is safe. To point the app
+at a different deployment, edit the default in `config.js`, or set
+`VITE_CONTRACT_ADDRESS` in your shell / hosting provider and rebuild —
+Vite inlines it at build time, so changing it requires a rebuild.
 
-Only the address and ABI are sent to the browser. Never put a private key or
-seed phrase in this file.
+Never put a private key or seed phrase in this app; anything configured
+here ends up in the public browser bundle.
+
+## Deploying on Vercel
+
+Vercel auto-detects Vite — no `vercel.json` needed:
+
+- Framework preset: **Vite**; root directory `./`
+- Build command: `npm run build`; output directory: `dist`
+- Node.js version: 18+ (22.x recommended; see `engines` in `package.json`)
+
+No environment variables are required for the default Sepolia deployment.
+Optionally set `VITE_CONTRACT_ADDRESS` in Settings → Environment Variables
+to target another deployment, then redeploy.
+
+There is no backend: the browser talks to the chain through the visitor's
+MetaMask, so no CORS, API keys, or RPC configuration is needed. Users must
+connect MetaMask to the network the contract is deployed on (Sepolia for
+the default address).
 
 ## Which network?
 
-The address currently in `.env` is deployed on **Sepolia**. I verified it
+The default address in `src/lib/config.js` is deployed on **Sepolia**. I verified it
 against a public Sepolia RPC: it has bytecode, and its stored message is
 currently empty. Connect MetaMask to Sepolia and the app will read and write
 that contract.
 
 The app uses whatever network MetaMask is currently on. The contract must be
-deployed at `Simple_Storage_Address` **on that same network**.
+deployed at the configured contract address **on that same network**.
 
 - If you deployed with **Remix VM**, the contract only exists inside Remix's
   in-browser chain. MetaMask cannot reach it. Switch Remix's environment to
   **Injected Provider - MetaMask** (for example on Sepolia), deploy again, and
-  put the new address in `.env`.
+  put the new address in `src/lib/config.js` (or set `VITE_CONTRACT_ADDRESS`).
 - If the contract is on a different testnet, connect MetaMask to that testnet.
   The app shows a clear "Contract not found on this network" state if the
   address has no bytecode there.
@@ -80,8 +94,9 @@ deployed at `Simple_Storage_Address` **on that same network**.
 
 ```text
 storage.sol                 Solidity source from Remix
-.env                        Contract address + ABI (not committed)
-vite.config.js              Reads .env and injects the contract config
+vite.config.js              Vite + React plugin configuration
+src/lib/abi.json            SimpleStorage ABI (committed)
+src/lib/config.js           Contract address (default + VITE_CONTRACT_ADDRESS override)
 src/App.jsx                 App state and screen routing
 src/hooks/useWallet.js      MetaMask connection, chain/account events, balance
 src/hooks/useStorage.js     Contract reads, writes, events, activity

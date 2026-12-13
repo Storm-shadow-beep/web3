@@ -98,9 +98,9 @@ export function ConnectScreen({
           <div className="inline-alert" role="alert">
             <CircleAlert size={17} />
             <span>
-              The contract address or ABI is missing. Add{' '}
-              <code>Simple_Storage_Address</code> and <code>ABI</code> to the{' '}
-              <code>.env</code> file, then restart the dev server.
+              The contract address or ABI is missing. Check{' '}
+              <code>src/lib/config.js</code> and <code>src/lib/abi.json</code>,
+              then rebuild.
             </span>
           </div>
         )}

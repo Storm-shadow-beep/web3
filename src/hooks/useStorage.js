@@ -41,7 +41,7 @@ export function useStorage({ provider, signer, account, chainId, onSuccess }) {
 
     try {
       if (!configValid) {
-        throw new Error('Contract address or ABI is missing. Check the .env file.')
+        throw new Error('Contract address or ABI is missing. Check src/lib/config.js.')
       }
 
       const code = await provider.getCode(address)

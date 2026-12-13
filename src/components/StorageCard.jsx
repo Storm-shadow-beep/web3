@@ -149,8 +149,9 @@ export function StorageCard({
             </span>
             <h3>Contract config is incomplete</h3>
             <p>
-              Add <code>Simple_Storage_Address</code> and <code>ABI</code> to
-              the <code>.env</code> file, then restart Vite.
+              Check the contract address in <code>src/lib/config.js</code>{' '}
+              (or set <code>VITE_CONTRACT_ADDRESS</code>) and the ABI in{' '}
+              <code>src/lib/abi.json</code>, then rebuild.
             </p>
             <button
               type="button"
@@ -172,7 +173,7 @@ export function StorageCard({
               <span className="mono">{shortAddress(storage.address, 8, 6)}</span>{' '}
               on chain {wallet.chainId}. Switch MetaMask to the network where you
               deployed SimpleStorage, or update{' '}
-              <code>Simple_Storage_Address</code> in <code>.env</code>.
+              <code>src/lib/config.js</code>.
             </p>
             <div className="state-actions">
               <button
